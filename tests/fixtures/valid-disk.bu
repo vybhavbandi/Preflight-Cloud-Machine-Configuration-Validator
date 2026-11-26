@@ -1,0 +1,29 @@
+# @preflight disk /dev/sdb capacity_mib=40960
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  disks:
+    - device: /dev/sdb
+      wipe_table: true
+      partitions:
+        - number: 1
+          label: app-logs
+          start_mib: 1
+          size_mib: 8192
+        - number: 2
+          label: app-data
+          size_mib: 0
+  filesystems:
+    - device: /dev/disk/by-partlabel/app-logs
+      format: xfs
+      path: /var/log/apps
+      with_mount_unit: true
+    - device: /dev/disk/by-partlabel/app-data
+      format: ext4
+      path: /var/lib/apps
+      with_mount_unit: true

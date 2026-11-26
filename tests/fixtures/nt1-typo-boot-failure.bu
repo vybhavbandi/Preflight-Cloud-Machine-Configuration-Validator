@@ -1,0 +1,12 @@
+variant: fcos
+version: 1.5.0
+passwrd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  files:
+    - path: /etc/motd
+      contents:
+        inline: "Typo in passwrd causes boot lockout\n"

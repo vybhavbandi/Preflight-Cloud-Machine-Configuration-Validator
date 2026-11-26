@@ -1,0 +1,273 @@
+{
+  "version": "1.0.0",
+  "description": "Preflight CLOUD-188 Conformance, Boundary, Invalid, and Negative Test Fixture Manifest",
+  "fixtures": [
+    {
+      "id": "VAL-01",
+      "name": "Valid Basic Machine Configuration",
+      "category": "valid",
+      "file": "valid-basic.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": [],
+      "description": "Valid Fedora CoreOS config with SSH key, motd file, and enabled systemd service."
+    },
+    {
+      "id": "VAL-02",
+      "name": "Valid Disk & Partition Layout",
+      "category": "valid",
+      "file": "valid-disk.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": [],
+      "description": "Valid multi-partition /dev/sdb layout within capacity with xfs/ext4 filesystems."
+    },
+    {
+      "id": "VAL-03",
+      "name": "Valid Network Keyfile & Mount Unit",
+      "category": "valid",
+      "file": "valid-network.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": [],
+      "description": "Valid 0600 NetworkManager keyfile with in-subnet gateway and matching .mount unit."
+    },
+    {
+      "id": "BND-01",
+      "name": "Boundary: Partition at Exact Disk Capacity Limit",
+      "category": "boundary",
+      "file": "boundary-disk-capacity.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": [],
+      "options": { "diskCapacities": { "/dev/sda": 10240 } },
+      "description": "Partitions end cleanly at exact 10240 MiB boundary without overflow."
+    },
+    {
+      "id": "BND-02",
+      "name": "Boundary: Valid Network Prefix Boundaries (/31 and /32)",
+      "category": "boundary",
+      "file": "boundary-network-prefix.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": [],
+      "description": "Tests RFC 3021 /31 point-to-point link and /32 host self-gateway without false rejection."
+    },
+    {
+      "id": "INV-01",
+      "name": "Invalid YAML Syntax",
+      "category": "invalid",
+      "file": "invalid-yaml.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "syntax",
+      "expectedRuleIds": ["SYN-YAML-001"],
+      "description": "Malformed YAML indentation/quotes rejected at Stage 1."
+    },
+    {
+      "id": "INV-02",
+      "name": "Unknown Butane Schema Field",
+      "category": "invalid",
+      "file": "invalid-schema-unknown.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-STRICT"],
+      "description": "Unrecognized top-level key rejected by Butane --strict O2 stage."
+    },
+    {
+      "id": "INV-03",
+      "name": "Overlapping Partitions",
+      "category": "invalid",
+      "file": "invalid-overlap.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-ERR"],
+      "description": "Overlapping start_mib/size_mib ranges blocked before Ignition generation."
+    },
+    {
+      "id": "INV-04",
+      "name": "Duplicate Partition Numbers",
+      "category": "invalid",
+      "file": "invalid-dup-part-num.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-ERR"],
+      "description": "Two partitions claiming number: 1 on the same disk."
+    },
+    {
+      "id": "INV-05",
+      "name": "Duplicate Partition Labels",
+      "category": "invalid",
+      "file": "invalid-dup-part-label.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-ERR"],
+      "description": "Duplicate GPT partition labels rejected before boot."
+    },
+    {
+      "id": "INV-06",
+      "name": "Disk Capacity Exceeded",
+      "category": "invalid",
+      "file": "invalid-capacity-exceeded.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-DISK-004"],
+      "options": { "diskCapacities": { "/dev/sda": 10240 } },
+      "description": "Layout requiring 14336 MiB on a 10240 MiB disk bypasses O2 and is caught by O3."
+    },
+    {
+      "id": "INV-07",
+      "name": "Multiple Fill-Remaining Partitions",
+      "category": "invalid",
+      "file": "invalid-multi-fill.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-DISK-005"],
+      "description": "Two size_mib: 0 partitions bypass O2 and are caught by O3 SEM-DISK-005."
+    },
+    {
+      "id": "INV-08",
+      "name": "Undefined Filesystem Partition Label",
+      "category": "invalid",
+      "file": "invalid-undef-fs-label.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-FS-001"],
+      "description": "Filesystem referencing missing /dev/disk/by-partlabel/ghost-vol caught by O3."
+    },
+    {
+      "id": "INV-09",
+      "name": "Duplicate Mount Points",
+      "category": "invalid",
+      "file": "invalid-dup-mount.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-FS-002"],
+      "description": "Two filesystems targeting /var/data caught by O3 SEM-FS-002."
+    },
+    {
+      "id": "INV-10",
+      "name": "Swap Configuration With Invalid Mount Path",
+      "category": "invalid",
+      "file": "invalid-swap-mount.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-FS-003"],
+      "description": "Swap filesystem specifying path: /swap caught by O3 SEM-FS-003."
+    },
+    {
+      "id": "INV-11",
+      "name": "Device Formatted Multiple Times via Alias",
+      "category": "invalid",
+      "file": "invalid-double-format.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-FS-004"],
+      "description": "Same partition formatted via /dev/sdb1 and /dev/disk/by-partlabel/data1 caught by O3."
+    },
+    {
+      "id": "INV-12",
+      "name": "Invalid IPv4 Octets / Prefix",
+      "category": "invalid",
+      "file": "invalid-ipv4-cidr.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-NET-001"],
+      "description": "Invalid IPv4 octet 300 in NM keyfile caught by O3 SEM-NET-001."
+    },
+    {
+      "id": "INV-13",
+      "name": "Gateway Outside Configured Subnet",
+      "category": "invalid",
+      "file": "invalid-gateway-subnet.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-NET-002"],
+      "description": "Gateway 10.0.0.1 outside 192.168.10.0/24 subnet caught by O3 SEM-NET-002."
+    },
+    {
+      "id": "INV-14",
+      "name": "Invalid Network Keyfile Permissions (0644)",
+      "category": "invalid",
+      "file": "invalid-keyfile-mode.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-NET-003"],
+      "description": "NetworkManager .nmconnection with mode 0644 instead of 0600 caught by O3."
+    },
+    {
+      "id": "INV-15",
+      "name": "Duplicate Static IPv4 Address",
+      "category": "invalid",
+      "file": "invalid-dup-ip.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-NET-004"],
+      "description": "Duplicate IP 10.20.0.50 across eth0 and eth1 caught by O3."
+    },
+    {
+      "id": "INV-16",
+      "name": "Enabled Systemd Unit Missing [Install]",
+      "category": "invalid",
+      "file": "invalid-systemd-no-install.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-STRICT"],
+      "description": "Enabled unit without [Install] rejected by strict O2 (and independently by O3)."
+    },
+    {
+      "id": "INV-17",
+      "name": "Mount Unit Name Mismatch With Where=",
+      "category": "invalid",
+      "file": "invalid-mount-unit-mismatch.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-SVC-002"],
+      "description": "Mount unit var-wrong.mount with Where=/var/lib/data caught by O3 SEM-SVC-002."
+    },
+    {
+      "id": "INV-18",
+      "name": "Duplicate File Definitions",
+      "category": "invalid",
+      "file": "invalid-dup-file.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-ERR"],
+      "description": "Duplicate /etc/app.conf entry caught before transpilation."
+    },
+    {
+      "id": "INV-19",
+      "name": "Configuration Without Usable Login User",
+      "category": "invalid",
+      "file": "invalid-no-user.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-ACC-002"],
+      "description": "No SSH keys or password_hash provisioned; O3 blocks lockout before boot."
+    },
+    {
+      "id": "NT-1",
+      "name": "NT-1: Typo Surfacing During First Boot",
+      "category": "negative",
+      "file": "nt1-typo-boot-failure.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "schema",
+      "expectedRuleIds": ["O2-BUTANE-STRICT"],
+      "description": "Typo 'passwrd' caught by strict O2 validation before boot lockout."
+    },
+    {
+      "id": "NT-2",
+      "name": "NT-2: Syntactically Valid Impossible Disk Layout",
+      "category": "negative",
+      "file": "nt2-impossible-disk-layout.bu",
+      "expectedSuccess": false,
+      "expectedFailedStage": "semantic",
+      "expectedRuleIds": ["SEM-DISK-004", "SEM-DISK-005"],
+      "options": { "diskCapacities": { "/dev/sda": 8192 } },
+      "description": "Passes Butane O2 completely, blocked by O3 due to multiple fill partitions and capacity overflow."
+    },
+    {
+      "id": "NT-3",
+      "name": "NT-3: Offline OS Boundary (No Base OS Available)",
+      "category": "negative",
+      "file": "nt3-no-os-offline-boundary.bu",
+      "expectedSuccess": true,
+      "expectedRuleIds": ["SEM-ACC-003"],
+      "description": "Assumed OS unit docker.service & external device emit non-blocking SEM-ACC-003 warnings."
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  disks:
+    - device: /dev/sdb
+      wipe_table: true
+      partitions:
+        - number: 1
+          label: vol-a
+          size_mib: 2048
+        - number: 2
+          label: vol-b
+          size_mib: 2048
+  filesystems:
+    - device: /dev/disk/by-partlabel/vol-a
+      format: ext4
+      path: /var/data
+    - device: /dev/disk/by-partlabel/vol-b
+      format: xfs
+      path: /var/data

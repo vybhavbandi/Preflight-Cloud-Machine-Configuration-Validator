@@ -1,0 +1,29 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  files:
+    - path: /etc/NetworkManager/system-connections/p2p.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=p2p
+          type=ethernet
+          [ipv4]
+          method=manual
+          address1=10.0.0.1/31,10.0.0.0
+    - path: /etc/NetworkManager/system-connections/host0.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=host0
+          type=ethernet
+          [ipv4]
+          method=manual
+          address1=172.16.0.10/32,172.16.0.10

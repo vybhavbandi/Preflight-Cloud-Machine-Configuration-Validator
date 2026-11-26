@@ -1,0 +1,16 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  filesystems:
+    - device: /dev/sdb1
+      format: ext4
+      path: /var/lib/external
+systemd:
+  units:
+    - name: docker.service
+      enabled: true

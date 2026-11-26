@@ -1,0 +1,17 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+systemd:
+  units:
+    - name: broken-app.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Service missing Install section
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/echo hi

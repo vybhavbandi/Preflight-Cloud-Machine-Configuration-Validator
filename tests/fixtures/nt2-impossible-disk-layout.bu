@@ -1,0 +1,24 @@
+# @preflight disk /dev/sda capacity_mib=8192
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  disks:
+    - device: /dev/sda
+      wipe_table: true
+      partitions:
+        - number: 1
+          label: vol-a
+          start_mib: 1
+          size_mib: 0
+        - number: 2
+          label: vol-b
+          start_mib: 4096
+          size_mib: 8192
+        - number: 3
+          label: vol-c
+          size_mib: 0

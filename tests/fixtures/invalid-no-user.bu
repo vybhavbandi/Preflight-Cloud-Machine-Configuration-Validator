@@ -1,0 +1,8 @@
+variant: fcos
+version: 1.5.0
+storage:
+  files:
+    - path: /etc/motd
+      mode: 0644
+      contents:
+        inline: "No SSH keys or passwords provisioned\n"

@@ -1,0 +1,41 @@
+variant: fcos
+version: 1.5.0
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys:
+        - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleValidKeyForPreflightTest core@test
+storage:
+  disks:
+    - device: /dev/sdb
+      wipe_table: true
+      partitions:
+        - number: 1
+          label: data-part
+          start_mib: 1
+          size_mib: 4096
+  filesystems:
+    - device: /dev/disk/by-partlabel/data-part
+      format: ext4
+  files:
+    - path: /etc/NetworkManager/system-connections/eth0.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=eth0
+          type=ethernet
+          [ipv4]
+          method=manual
+          address1=192.168.50.10/24,192.168.50.1
+systemd:
+  units:
+    - name: var-lib-data.mount
+      enabled: true
+      contents: |
+        [Mount]
+        What=/dev/disk/by-partlabel/data-part
+        Where=/var/lib/data
+        Type=ext4
+        [Install]
+        WantedBy=multi-user.target

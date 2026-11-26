@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preflight — Cloud Machine Configuration Validator</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle navigation">&#9776;</button>
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">PF</div>
+          <div>
+            <div class="brand-title">PREFLIGHT <span class="badge badge-accent">CLOUD-188</span></div>
+            <div class="brand-sub">Cloud Machine Configuration Validator — Validate before provisioning</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="toolchainStatusPill" class="status-pill status-neutral">
+          <span class="dot"></span>
+          <span id="toolchainStatusText">Checking Butane toolchain...</span>
+        </div>
+        <button id="themeToggleBtn" class="btn btn-secondary btn-sm" type="button" title="Toggle Dark/Light Theme">
+          <span id="themeIcon">&#9788;</span> <span id="themeLabel">Light Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="overview" type="button">
+            <span class="nav-num">01</span> Overview
+          </button>
+          <button class="nav-item" data-view="editor" type="button">
+            <span class="nav-num">02</span> Configuration Editor
+          </button>
+          <button class="nav-item" data-view="results" type="button">
+            <span class="nav-num">03</span> Validation Results
+            <span id="navErrorBadge" class="nav-badge hidden">0</span>
+          </button>
+          <button class="nav-item" data-view="disk" type="button">
+            <span class="nav-num">04</span> Disk Analyzer
+          </button>
+          <button class="nav-item" data-view="tests" type="button">
+            <span class="nav-num">05</span> Test Suite
+          </button>
+          <button class="nav-item" data-view="history" type="button">
+            <span class="nav-num">06</span> Validation History
+          </button>
+          <button class="nav-item" data-view="docs" type="button">
+            <span class="nav-num">07</span> Documentation
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="meta-label">Pinned Reference Toolchain</div>
+          <div id="sidebarToolchainMeta" class="meta-value">coreos/ignition v2.28.0</div>
+          <div class="meta-label mt-8">Pipeline Boundary</div>
+          <div class="meta-value">YAML &rarr; O2 Butane &rarr; O3 Semantic &rarr; Ignition</div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- 1. OVERVIEW VIEW -->
+        <section id="view-overview" class="view active">
+          <div class="section-header">
+            <div>
+              <h1>Preflight Validation Overview</h1>
+              <p class="muted">Pre-deployment semantic feasibility &amp; schema verification for Butane &rarr; Ignition provisioning workflows.</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn btn-primary" id="overviewGoEditorBtn" type="button">Open Configuration Editor</button>
+              <button class="btn btn-secondary" id="overviewRunTestsBtn" type="button">Run Test Suite</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Configurations Validated</div>
+              <div id="dashTotalValidated" class="kpi-value">0</div>
+              <div class="kpi-sub">Recorded local runs (sanitized)</div>
+            </div>
+            <div class="kpi-card kpi-success">
+              <div class="kpi-label">Valid Configurations</div>
+              <div id="dashValidCount" class="kpi-value">0</div>
+              <div class="kpi-sub">Transpiled to Ignition JSON</div>
+            </div>
+            <div class="kpi-card kpi-error">
+              <div class="kpi-label">Invalid Configurations</div>
+              <div id="dashInvalidCount" class="kpi-value">0</div>
+              <div class="kpi-sub">Blocked before provisioning</div>
+            </div>
+            <div class="kpi-card kpi-warn">
+              <div class="kpi-label">Semantic Errors Detected (O3)</div>
+              <div id="dashSemanticErrors" class="kpi-value">0</div>
+              <div class="kpi-sub">Across 18 independent semantic checks</div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header">
+                <h2>Validation Pipeline Architecture</h2>
+                <span class="badge badge-neutral">4 Stages</span>
+              </div>
+              <div id="overviewPipelineStages" class="pipeline-strip vertical"></div>
+              <div class="callout mt-12">
+                <strong>Fail-Safe Guarantee:</strong> Stage failures in YAML syntax, O2 Butane schema, or O3 semantic feasibility halt transpilation so invalid configurations never emit deployment-ready Ignition output.
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Recent Validation Activity</h2>
+                <button class="btn btn-link" id="overviewViewHistoryBtn" type="button">View All &rarr;</button>
+              </div>
+              <div id="overviewRecentActivity" class="activity-list"></div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Project Scope — CLOUD-188 (Capstone Project I)</h2>
+              <span class="badge badge-accent">O1 &ndash; O5 Aligned</span>
+            </div>
+            <div class="scope-grid">
+              <div>
+                <h3>Official Project Title</h3>
+                <p class="muted">DEVELOPING AN APPLICATION FOR RELIABLE CONFIGURATION TRANSLATION FOR AUTOMED MACHINE PROVISIONING USING CLOUD</p>
+              </div>
+              <div>
+                <h3>Problem Addressed</h3>
+                <p class="muted">Butane validates syntax and schema (O2), but semantic defects—overlapping disks, broken mount paths, 0644 NetworkManager keyfiles, out-of-subnet gateways, missing login credentials, or mismatched systemd mount units—survive transpilation and break first boot. Preflight enforces an independent O3 feasibility engine prior to Ignition generation.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. CONFIGURATION EDITOR VIEW -->
+        <section id="view-editor" class="view">
+          <div class="section-header">
+            <div>
+              <h1>Configuration Editor</h1>
+              <p class="muted">Author, upload, or load Butane YAML configurations and execute the 4-stage Preflight pipeline.</p>
+            </div>
+            <div class="header-actions">
+              <button id="validateBtn" class="btn btn-primary" type="button">Validate Configuration</button>
+            </div>
+          </div>
+
+          <div class="toolbar card">
+            <div class="toolbar-group">
+              <label for="configNameInput" class="field-label">Config Name</label>
+              <input id="configNameInput" class="input" type="text" value="web-node.bu" placeholder="config.bu" />
+            </div>
+
+            <div class="toolbar-group">
+              <label for="sampleSelect" class="field-label">Load Sample</label>
+              <div class="inline-row">
+                <select id="sampleSelect" class="select"></select>
+                <button id="loadSampleBtn" class="btn btn-secondary btn-sm" type="button">Load</button>
+              </div>
+            </div>
+
+            <div class="toolbar-group">
+              <label for="diskCapacitySelect" class="field-label">Target Disk Envelope</label>
+              <select id="diskCapacitySelect" class="select">
+                <option value="">Auto (Use # @preflight hint or Warn)</option>
+                <option value="10240">10 GiB (10,240 MiB)</option>
+                <option value="20480">20 GiB (20,480 MiB)</option>
+                <option value="40960">40 GiB (40,960 MiB)</option>
+                <option value="102400">100 GiB (102,400 MiB)</option>
+              </select>
+            </div>
+
+            <div class="toolbar-group toolbar-actions">
+              <label class="checkbox-label">
+                <input id="strictModeCheckbox" type="checkbox" checked />
+                <span>Butane <code>--strict</code></span>
+              </label>
+              <input id="uploadFileInput" type="file" accept=".bu,.yaml,.yml,.txt" class="hidden" />
+              <button id="uploadYamlBtn" class="btn btn-secondary btn-sm" type="button">Upload YAML</button>
+              <button id="downloadYamlBtn" class="btn btn-secondary btn-sm" type="button">Download YAML</button>
+              <button id="clearEditorBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div class="editor-layout mt-12">
+            <div class="card editor-card">
+              <div class="card-header">
+                <h2>Butane YAML Source</h2>
+                <span id="editorStats" class="muted mono-sm">0 lines &bull; 0 bytes</span>
+              </div>
+              <div class="code-editor-container">
+                <div id="editorGutter" class="editor-gutter" aria-hidden="true"></div>
+                <div class="editor-surface">
+                  <pre id="editorHighlight" class="editor-highlight" aria-hidden="true"><code id="editorHighlightCode"></code></pre>
+                  <textarea
+                    id="yamlEditor"
+                    class="editor-textarea"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="Butane YAML configuration editor"
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="editor-side-panel">
+              <div class="card">
+                <div class="card-header">
+                  <h2>Live Pipeline Status</h2>
+                  <span id="pipelineOverallBadge" class="badge badge-neutral">Idle</span>
+                </div>
+                <div id="editorPipelineStages" class="pipeline-strip vertical"></div>
+              </div>
+
+              <div class="card mt-12">
+                <div class="card-header">
+                  <h2>Quick Diagnostics</h2>
+                  <button id="jumpToFullResultsBtn" class="btn btn-link" type="button">Full Report &rarr;</button>
+                </div>
+                <div id="editorQuickDiagnostics" class="quick-diag-list">
+                  <p class="muted">Run <strong>Validate Configuration</strong> to inspect syntax, O2 Butane schema, and O3 semantic diagnostics.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. VALIDATION RESULTS & IGNITION OUTPUT VIEW -->
+        <section id="view-results" class="view">
+          <div class="section-header">
+            <div>
+              <h1>Validation Results &amp; Ignition Output</h1>
+              <p class="muted">Detailed diagnostics separated by errors vs warnings alongside real Butane-transpiled Ignition JSON.</p>
+            </div>
+            <div class="header-actions">
+              <button id="revalidateFromResultsBtn" class="btn btn-primary" type="button">Re-validate Current Config</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Execution Pipeline</h2>
+              <span id="resultsExecutionMeta" class="muted mono-sm">No run executed yet</span>
+            </div>
+            <div id="resultsPipelineStages" class="pipeline-strip horizontal"></div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header">
+                <h2>Blocking Errors</h2>
+                <span id="resultsErrorCountBadge" class="badge badge-error">0 Errors</span>
+              </div>
+              <div id="resultsErrorsList" class="diag-cards">
+                <p class="muted">No validation run yet.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2>Non-Blocking Warnings</h2>
+                <span id="resultsWarningCountBadge" class="badge badge-warn">0 Warnings</span>
+              </div>
+              <div id="resultsWarningsList" class="diag-cards">
+                <p class="muted">No validation run yet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2>Ignition JSON Output</h2>
+                <span id="ignitionTranslationStatus" class="muted">Pending validation</span>
+              </div>
+              <div class="inline-row">
+                <button id="copyIgnitionBtn" class="btn btn-secondary btn-sm" type="button" disabled>Copy JSON</button>
+                <button id="downloadIgnitionBtn" class="btn btn-primary btn-sm" type="button" disabled>Download .ign</button>
+              </div>
+            </div>
+            <pre id="ignitionOutputPre" class="json-output">Run validation on a valid Butane configuration to generate Ignition JSON via pinned Butane v2.28.0.</pre>
+          </div>
+        </section>
+
+        <!-- 4. DISK ANALYZER VIEW -->
+        <section id="view-disk" class="view">
+          <div class="section-header">
+            <div>
+              <h1>Disk Layout Analyzer</h1>
+              <p class="muted">Live proportional visualization of disks, partition offsets, filesystems, mounts, and detected overlaps parsed from your configuration.</p>
+            </div>
+            <div class="header-actions">
+              <button id="diskRefreshBtn" class="btn btn-secondary" type="button">Analyze Current Config</button>
+            </div>
+          </div>
+
+          <div id="diskAnalyzerContainer" class="disk-analyzer-list">
+            <div class="card">
+              <p class="muted">Validate a configuration containing <code>storage.disks</code> to render the physical disk layout and overlap detection map.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. TEST SUITE VIEW -->
+        <section id="view-tests" class="view">
+          <div class="section-header">
+            <div>
+              <h1>Automated Fixture &amp; Negative Test Suite</h1>
+              <p class="muted">Executes live regression fixtures against both O2-only reference validation and O2+O3 Preflight validation.</p>
+            </div>
+            <div class="header-actions">
+              <select id="testCategoryFilter" class="select">
+                <option value="">All Categories</option>
+                <option value="valid">Valid Configurations</option>
+                <option value="boundary">Boundary Configurations</option>
+                <option value="invalid">Invalid Configurations</option>
+                <option value="negative">Negative Tests (NT-1..NT-5)</option>
+              </select>
+              <button id="runAllTestsBtn" class="btn btn-primary" type="button">Run Automated Tests</button>
+            </div>
+          </div>
+
+          <div id="testSummaryBanner" class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Test Fixtures</div>
+              <div id="testTotalCount" class="kpi-value">0</div>
+              <div class="kpi-sub">Representative, boundary, invalid &amp; NT</div>
+            </div>
+            <div class="kpi-card kpi-success">
+              <div class="kpi-label">Fixtures Passed</div>
+              <div id="testPassedCount" class="kpi-value">0</div>
+              <div class="kpi-sub">Expected matches actual outcome</div>
+            </div>
+            <div class="kpi-card kpi-warn">
+              <div class="kpi-label">Caught Only by O3</div>
+              <div id="testCaughtByO3Count" class="kpi-value">0</div>
+              <div class="kpi-sub">Defects that bypassed O2 Butane</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">False Rejection Rate</div>
+              <div id="testFalseRejectRate" class="kpi-value">0%</div>
+              <div class="kpi-sub">KPI-3 measured over valid fixtures</div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>Fixture Execution Matrix</h2>
+              <span id="testLastRunMeta" class="muted mono-sm">Click "Run Automated Tests" to measure live outcomes</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Category</th>
+                    <th>Expected</th>
+                    <th>O2 Only</th>
+                    <th>Preflight (O2+O3)</th>
+                    <th>Status</th>
+                    <th>Diagnostics</th>
+                  </tr>
+                </thead>
+                <tbody id="testResultsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. VALIDATION HISTORY VIEW -->
+        <section id="view-history" class="view">
+          <div class="section-header">
+            <div>
+              <h1>Validation History</h1>
+              <p class="muted">Sanitized local audit log of configuration runs. Private keys, SSH keys, and password hashes are never persisted.</p>
+            </div>
+            <div class="header-actions">
+              <button id="refreshHistoryBtn" class="btn btn-secondary" type="button">Refresh</button>
+              <button id="clearHistoryBtn" class="btn btn-danger" type="button">Clear History</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Configuration Name</th>
+                    <th>Date &amp; Time</th>
+                    <th>Result</th>
+                    <th>Failed Stage</th>
+                    <th>Errors</th>
+                    <th>Warnings</th>
+                    <th>Rule IDs</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. DOCUMENTATION VIEW -->
+        <section id="view-docs" class="view">
+          <div class="section-header">
+            <div>
+              <h1>System Architecture &amp; Rules Reference</h1>
+              <p class="muted">Technical boundary (O1), O2/O3 separation, semantic rule specification, and acceptance framework (CLOUD-188).</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2>O2 vs O3 Architectural Separation</h2>
+              <pre class="arch-diagram">Butane YAML Input
+   │
+   ▼
+[Stage 1] YAML AST Parser (LineCounter + Location Map)
+   │  └─ Syntax failure blocks Stages 2-4
+   ▼
+[Stage 2] O2 Reference Schema (Real Butane v2.28.0 --strict)
+   │  └─ Schema/typo failure blocks Stages 3-4
+   ▼
+[Stage 3] O3 Semantic Engine (src/validators/semanticValidator.js)
+   │  ├─ Disk Rules (SEM-DISK-001..005)
+   │  ├─ Filesystem Rules (SEM-FS-001..004)
+   │  ├─ Network Rules (SEM-NET-001..004)
+   │  ├─ Service Rules (SEM-SVC-001..002)
+   │  └─ File &amp; Access Rules (SEM-ACC-001..003)
+   │  └─ Semantic error blocks Stage 4 (warnings do not block)
+   ▼
+[Stage 4] Butane Transpiler &amp; Ignition-Validate
+   │
+   ▼
+Deployment-Ready Ignition JSON</pre>
+            </div>
+
+            <div class="card">
+              <h2>Supported Features &amp; Explicit Boundaries</h2>
+              <ul class="clean-list">
+                <li><strong>Reference Toolchain:</strong> Pinned <code>coreos/ignition</code> release <code>v2.28.0</code> (<code>butane --check --strict</code> and <code>ignition-validate</code>).</li>
+                <li><strong>Supported Variants:</strong> Fedora CoreOS (<code>fcos</code>) configurations (v1.0.0&ndash;v1.6.0+), disks, filesystems, files, NetworkManager keyfiles, networkd units, systemd units, and passwd users.</li>
+                <li><strong>Disk Capacity Envelope:</strong> Specify physical capacity via UI Target Disk Envelope or inline comment <code># @preflight disk /dev/sda capacity_mib=20480</code>.</li>
+                <li><strong>Offline OS Boundary (NT-3):</strong> Static validation cannot inspect unbooted OS rootfs or remote URLs; such items emit <code>SEM-ACC-003</code> warnings instead of false rejections.</li>
+                <li><strong>Security:</strong> No shell execution, strict 512 KB payload limit, 10 s CLI timeout, and no SSH key or password storage in validation history.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2>O3 Semantic Feasibility Rules Catalog</h2>
+              <span id="docsRulesCountBadge" class="badge badge-accent">18 Rules</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rule ID</th>
+                    <th>Category</th>
+                    <th>Default Severity</th>
+                    <th>Validation Check</th>
+                  </tr>
+                </thead>
+                <tbody id="docsRulesTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
